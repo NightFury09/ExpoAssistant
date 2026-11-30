@@ -1,0 +1,25 @@
+# Turn guard: dynamic clearance. See TURN_GUARD.md.
+#
+# Straight driving: nothing here applies; the costmap's 0.33 m circle does.
+# Turning: the body pivots on the INSIDE wheel (right wheel for a right turn) and
+# the far corners sweep ~0.49 m about it (rover.urdf). A turn is refused while
+# anything is within turn_radius_min of that wheel.
+turn_guard:
+  ros__parameters:
+    input_topic: /cmd_vel_nav2
+    output_topic: /cmd_vel
+    pivot_mode: inside_wheel     # inside_wheel | kinematic (v/w) | centre
+    track: 0.4495                # m between wheel centres (firmware WHEEL_SEPARATION)
+    turn_radius_min: 0.60        # m about the pivot wheel; geometry alone gives 0.49 + pad
+    pad: 0.05
+    straight_radius: 0.33        # shown on /turn_guard/clearance when driving straight
+    w_min: 0.05                  # rad/s: below this a command is straight
+    arc_max: 0.6                 # m: arcs wider than this count as driving, not turning
+    body_margin: 0.03            # points this close to the body are self-hits, ignored
+    scan_topics: ['/scan', '/front_cam/scan']
+    lidar_topic: /scan           # no fresh lidar = turns refused
+    costmap_topic: /local_costmap/costmap
+    costmap_threshold: 100       # lethal cells only (lidar + depth camera marks)
+    max_scan_age: 0.5
+    max_costmap_age: 2.0
+    base_frame: base_link

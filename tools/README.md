@@ -122,6 +122,15 @@ running**. `rover_teleop_v2` publishes zeros on a timer and will fight the
 controller, so the robot twitches and goes nowhere. `ros2 topic info /cmd_vel`
 must show exactly **one** publisher.
 
+## Turn guard
+
+See [../TURN_GUARD.md](../TURN_GUARD.md).
+
+| script | what it answers |
+|---|---|
+| `test_turn_guard.py` | the real guard node with fake sensors: straight passes, a turn with something in the 0.60 m sweep stops, self-hits ignored, no lidar = no turns |
+| `test_turn_guard_routing.py` | real Nav2 launch: is the guard the only way Nav2 reaches `/cmd_vel`? (needs the packages built) |
+
 ---
 
 Background and the full symptom→cause→fix tables are in
