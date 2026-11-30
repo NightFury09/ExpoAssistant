@@ -172,8 +172,10 @@ sticks out (the screen, the front camera mount), and the 2 cm margin, which is t
 | The camera layer is inert with no camera running | same |
 | The launch file starts the nodes and the TF is right; a busy camera is handled, not fatal | run on an isolated domain with a fake device |
 | Calibration recovers the focal length; a wrong tilt is detected from a known distance | unit tests |
+| The real C270 opens, streams 30 fps (MJPG 640x480 and 1280x720, YUYV 640x480), and the capture node publishes 15 Hz | run on the Nano, 2026-11-30 |
+| On a real picture the scan node refuses a bad strip and logs the mount error | same run (the camera was pointing at the ceiling, so it correctly refused) |
 
-**Not proven:** anything on a real floor or with the real C270. The renderer uses the same
+**Not proven:** anything on a real floor. The C270 itself has been run (see the table), but only pointing at a ceiling. The renderer uses the same
 projection as the code under test, so those tests show the code is internally right, not that
 the floor is the colour the model expects. The velocity smoother values and the real stagger
 are unmeasured. The camera was never run against the live costmap with a rover moving.

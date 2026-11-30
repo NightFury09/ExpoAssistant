@@ -19,14 +19,14 @@ import threading
 import time
 
 import cv2
-import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image
-from std_msgs.msg import String
+from std_msgs.msg import Header, String
 
 from rover_core.ground_vision import Camera
+from rover_core.ros_image import bgr_to_msg
 
 
 def camera_from_params(width, height, fx, fy, cx, cy, dist, hfov_deg):
@@ -130,11 +130,9 @@ class FrontCam(Node):
             return                              # stale: do not republish an old frame
         self._last_pub_seq = seq
         stamp = self.get_clock().now().to_msg()
-        msg = Image()
-        msg.header.stamp, msg.header.frame_id = stamp, self.frame_id
-        msg.height, msg.width, msg.encoding = frame.shape[0], frame.shape[1], 'bgr8'
-        msg.step = frame.shape[1] * 3
-        msg.data = np.ascontiguousarray(frame).tobytes()
+        header = Header()
+        header.stamp, header.frame_id = stamp, self.frame_id
+        msg = bgr_to_msg(frame, header)
         self.pub_img.publish(msg)
 
         c = self.cam

@@ -27,6 +27,7 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image, LaserScan
 from std_msgs.msg import String
 
+from rover_core.ros_image import bgr_to_msg, msg_to_bgr
 from rover_core.ground_vision import (
     Camera, Mount, VisionParams, floor_visibility, horizon_row, scan_from_floor,
     segment_floor)
@@ -101,7 +102,7 @@ class FrontCamScan(Node):
         if msg.encoding != 'bgr8':
             self._status(False, 0.0, 'unsupported encoding %s' % msg.encoding)
             return
-        img = np.frombuffer(msg.data, np.uint8).reshape(msg.height, msg.width, 3)
+        img = msg_to_bgr(msg)
         t0 = time.monotonic()
         res = segment_floor(img, self.vp, horizon_row(self.cam, self.mount))
         trusted = res.confidence >= self.min_confidence and not res.reason
@@ -147,11 +148,7 @@ class FrontCamScan(Node):
         for c, r in enumerate(res.contact_rows):
             if r >= 0:
                 cv2.circle(over, (c, int(r)), 1, (0, 0, 255), -1)
-        out = Image()
-        out.header = header
-        out.height, out.width, out.encoding, out.step = h, w, 'bgr8', w * 3
-        out.data = np.ascontiguousarray(over).tobytes()
-        self.pub_debug.publish(out)
+        self.pub_debug.publish(bgr_to_msg(over, header))
 
 
 def main(args=None):

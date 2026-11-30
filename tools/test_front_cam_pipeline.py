@@ -25,11 +25,12 @@ import rclpy
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image, LaserScan
-from std_msgs.msg import String
+from std_msgs.msg import Header, String
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..',
                                 'ros2_ws', 'src', 'rover_core'))
 from rover_core.ground_vision import Camera, Mount  # noqa: E402
+from rover_core.ros_image import bgr_to_msg  # noqa: E402
 from rover_core.synthetic_scene import render_scene  # noqa: E402
 
 CAM = Camera.nominal(640, 480, 60.0)
@@ -70,12 +71,10 @@ class Rig(Node):
         t_switch = self.get_clock().now().nanoseconds
         end = time.time() + seconds
         while time.time() < end:
-            m = Image()
-            m.header.stamp = self.get_clock().now().to_msg()
-            m.header.frame_id = 'front_cam_optical_frame'
-            m.height, m.width, m.encoding, m.step = frame.shape[0], frame.shape[1], 'bgr8', frame.shape[1] * 3
-            m.data = np.ascontiguousarray(frame).tobytes()
-            self.pub_img.publish(m)
+            h = Header()
+            h.stamp = self.get_clock().now().to_msg()
+            h.frame_id = 'front_cam_optical_frame'
+            self.pub_img.publish(bgr_to_msg(frame, h))
             self.pub_info.publish(self.info())
             rclpy.spin_once(self, timeout_sec=0.05)
         for _ in range(10):                       # let the node's backlog drain
