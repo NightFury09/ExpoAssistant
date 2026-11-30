@@ -23,8 +23,8 @@ setup(
             'rover_teleop_v2 = rover_core.rover_teleop_v2:main',
             'rover_odometry = rover_core.rover_odometry:main',
             'scan_filter = rover_core.scan_filter:main',
-            'rover_dashboard = rover_core.rover_dashboard:main',
             'turn_guard = rover_core.turn_guard:main',
+            'rover_dashboard = rover_core.rover_dashboard:main',
         ],
     },
 )
