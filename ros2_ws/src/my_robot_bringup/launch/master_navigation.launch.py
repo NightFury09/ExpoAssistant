@@ -44,7 +44,6 @@ def generate_launch_description():
 
     my_robot_bringup_path  = get_package_share_directory('my_robot_bringup')
     rover_description_path = get_package_share_directory('rover_description')
-    nav2_bringup_path      = get_package_share_directory('nav2_bringup')
 
     # Default map. room_map_v6 (2026-09-08) is the best survey so far:
     # 49.3% free floor and 5.9% walls in an 8.7 x 5.9 m extent, versus 16.1% /
@@ -107,6 +106,15 @@ def generate_launch_description():
     declare_amcl_scan_cmd = DeclareLaunchArgument(
         'amcl_scan_topic', default_value='/scan',
         description='Scan topic AMCL subscribes to')
+
+    # Turn guard (see TURN_GUARD.md). Turning, the rover pivots on its inside wheel
+    # and its far corners sweep ~0.5 m about it; driving straight it needs only its
+    # body. The guard refuses a turn when anything is inside a 0.60 m circle about
+    # the pivot wheel, and passes straight driving through untouched. On by
+    # default. use_turn_guard:=false restores the old direct path.
+    declare_use_turn_guard_cmd = DeclareLaunchArgument(
+        'use_turn_guard', default_value='true',
+        description='Route Nav2 commands through the turn guard (dynamic turn clearance)')
 
     declare_use_camera_cmd = DeclareLaunchArgument(
         'use_camera', default_value='false',
@@ -199,14 +207,17 @@ def generate_launch_description():
 
 
     # --- Full Nav2 stack (map_server + AMCL + planner + controller + costmaps) ---
+    # Nav2, with the turn guard in front of the motors (guarded_nav2.launch.py
+    # explains the routing). use_turn_guard:=false restores the direct path.
     nav2_bringup_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(nav2_bringup_path, 'launch', 'bringup_launch.py')),
+            os.path.join(my_robot_bringup_path, 'launch', 'guarded_nav2.launch.py')),
         launch_arguments={
-            'map':          LaunchConfiguration('map'),
-            'use_sim_time': LaunchConfiguration('use_sim_time'),
-            'params_file':  nav2_params_rewritten,
-            'log_level':    LaunchConfiguration('log_level'),
+            'map':            LaunchConfiguration('map'),
+            'use_sim_time':   LaunchConfiguration('use_sim_time'),
+            'params_file':    nav2_params_rewritten,
+            'log_level':      LaunchConfiguration('log_level'),
+            'use_turn_guard': LaunchConfiguration('use_turn_guard'),
         }.items())
 
     # Foxglove bridge instead of RViz — this is a headless Jetson (SSH from a
@@ -237,6 +248,7 @@ def generate_launch_description():
         declare_map_cmd,
         declare_log_level_cmd,
         declare_amcl_scan_cmd,
+        declare_use_turn_guard_cmd,
         declare_use_camera_cmd,
         declare_use_dashboard_cmd,
         esp32_reset_action,           # reset ESP32
@@ -245,7 +257,7 @@ def generate_launch_description():
         rover_odometry_node,          # /odom topic + odom->base_footprint TF
         delayed_rplidar,              # LiDAR on /dev/ttyLIDAR
         scan_filter_node,             # /scan_raw -> /scan, mast removed
-        nav2_bringup_launch,          # AMCL + Nav2 stack (costmaps use the pointcloud)
+        nav2_bringup_launch,          # AMCL + Nav2 + turn guard (-> /cmd_vel)
         realsense_launch,             # optional D455 -> local costmap voxel_layer
         dashboard_node,               # optional web UI on :8080 (manual override)
         foxglove_bridge_node,         # visualization over network (ws://<jetson-ip>:8765)

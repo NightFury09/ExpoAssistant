@@ -334,6 +334,7 @@ rover_project/
 | [COMMANDS.md](COMMANDS.md) | you need a terminal: the service, logs, health checks, emergency stop |
 | [MAPPING_GUIDE.md](MAPPING_GUIDE.md) | you are mapping a new room; it covers driving technique, not just buttons |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | something is wrong: how the system fits together and symptom → cause → fix |
+| [TURN_GUARD.md](TURN_GUARD.md) | the rover refuses a turn, or you want to know how much room a turn needs |
 | [SESSION_STATE.md](SESSION_STATE.md) | you are picking the project up: what works, what is untested, next steps |
 | [NEXT_STEPS.md](NEXT_STEPS.md) | you want the parked work: D455 IMU, lidar riser, drive registers |
 | [desktop/README.md](desktop/README.md) | the console app, and full screen at boot |

@@ -48,6 +48,15 @@ python3 tools/send_goal.py 1.68 0.02
 
 ---
 
+## Turn guard
+
+See [../TURN_GUARD.md](../TURN_GUARD.md).
+
+| script | what it answers |
+|---|---|
+| `test_turn_guard.py` | the real guard node with fake sensors: straight passes, a turn with something in the 0.60 m sweep stops, self-hits ignored, no lidar = no turns |
+| `test_turn_guard_routing.py` | real Nav2 launch: is the guard the only way Nav2 reaches `/cmd_vel`? (needs the packages built) |
+
 ## Why each exists
 
 **`check_lidar.py`** — the average valid-return rate hid a fatal problem. The
